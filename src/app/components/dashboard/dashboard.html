@@ -1,0 +1,70 @@
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <h1>Task Dashboard</h1>
+    <div class="header-actions">
+      <button class="btn-primary" (click)="openCreateModal()">+ New Task</button>
+      <button class="btn-secondary" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-spinner">Loading tasks...</div>
+
+  <!-- Task Grid -->
+  <div class="task-grid" *ngIf="!loading">
+    <div class="task-card" *ngFor="let task of tasks">
+      <div class="card-header">
+        <h3 [class.completed]="task.isCompleted">{{ task.title }}</h3>
+        <div class="card-actions">
+          <button class="icon-btn edit" (click)="openEditModal(task)">✏️</button>
+          <button class="icon-btn delete" (click)="deleteTask(task.taskId!)">🗑️</button>
+        </div>
+      </div>
+      <p class="description">{{ task.description }}</p>
+      <div class="card-footer">
+        <label class="checkbox-label">
+          <input type="checkbox" [checked]="task.isCompleted" (change)="toggleComplete(task)" />
+          <span>Completed</span>
+        </label>
+        <small class="created-at" *ngIf="task.createdAt">
+          Created: {{ task.createdAt | date:'mediumDate' }}
+        </small>
+      </div>
+    </div>
+    <div *ngIf="tasks.length === 0" class="empty-state">
+      No tasks yet. Click "New Task" to create one.
+    </div>
+  </div>
+
+  <div class="modal" *ngIf="showTaskModal">
+    <div class="modal-content">
+      <span class="close" (click)="closeModal()">&times;</span>
+      <h2>{{ isEditing ? 'Edit Task' : 'Create Task' }}</h2>
+      <form [formGroup]="taskForm" (ngSubmit)="saveTask()">
+        <div class="form-group">
+          <label for="title">Title</label>
+          <input id="title" type="text" formControlName="title" />
+          <div class="error" *ngIf="taskForm.get('title')?.invalid && taskForm.get('title')?.touched">
+            Title is required (min 3 chars)
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" rows="3" formControlName="description"></textarea>
+          <div class="error" *ngIf="taskForm.get('description')?.invalid && taskForm.get('description')?.touched">
+            Description is required
+          </div>
+        </div>
+        <div class="form-group checkbox">
+          <label>
+            <input type="checkbox" formControlName="isCompleted" />
+            Mark as completed
+          </label>
+        </div>
+        <div class="modal-buttons">
+          <button type="button" class="btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="taskForm.invalid">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
